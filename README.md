@@ -1,36 +1,67 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# File Drive
+
+A file management application with organization-based access control, favorites, and soft-delete functionality.
+
+## Tech Stack
+
+- **Frontend:** Next.js 14, React 18, Tailwind CSS
+- **Backend:** Convex (real-time database + file storage)
+- **Auth:** Clerk (organizations, roles)
+- **UI:** Radix UI, Lucide icons
+
+## Features
+
+- Multi-tenant file storage (organization-based)
+- File upload with type validation (images, PDFs, CSV, Markdown)
+- Favorites system
+- Soft delete with restore capability
+- Role-based access (admin/member)
+- Real-time updates via Convex
 
 ## Getting Started
 
-First, run the development server:
+1. **Install dependencies:**
+   ```bash
+   pnpm install
+   ```
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+2. **Configure environment:**
+   ```bash
+   cp .env.example .env.local
+   # Add your Convex and Clerk credentials
+   ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+3. **Start Convex:**
+   ```bash
+   npx convex dev
+   ```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+4. **Start Next.js:**
+   ```bash
+   pnpm dev
+   ```
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+5. Open [http://localhost:3000](http://localhost:3000)
 
-## Learn More
+## Roadmap
 
-To learn more about Next.js, take a look at the following resources:
+### v2.0 - Notes AI Integration
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Create a unified platform by integrating file-drive with [notes-ai](../notes-ai), combining file management with AI-powered note-taking:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+**Planned Features:**
+- [ ] Link files to notes (attach PDFs, images to note entries)
+- [ ] AI-powered file summarization (extract key points from uploaded documents)
+- [ ] Unified search across files and notes
+- [ ] File previews embedded in notes
+- [ ] Shared organization context between both apps
+- [ ] Common authentication layer
 
-## Deploy on Vercel
+**Architecture Considerations:**
+- Evaluate migrating from Convex to SQLite for self-hosted deployment
+- Consider deploying own Convex instance for data sovereignty
+- Unified API layer for both file and note operations
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## License
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+MIT
