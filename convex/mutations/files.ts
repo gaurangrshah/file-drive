@@ -54,7 +54,6 @@ export const deleteFile = mutation({
       .collect();
 
     for (const favorite of favorites) {
-      console.log("deleting", favorite._id);
       await ctx.db.delete(favorite._id);
     }
 
@@ -79,23 +78,21 @@ export const restoreFile = mutation({
   },
 });
 
-// this is run by a cron job from file:///../cron.ts
+// Cron job handler - permanently deletes files marked for soft-delete
 export const deleteAllFiles = internalMutation({
   args: {},
   async handler(ctx) {
-    console.log("deleting files cron running...");
     const files = await ctx.db
       .query("files")
       .withIndex("by_shouldDelete", (q) => q.eq("shouldDelete", true))
       .collect();
 
-    console.log("files to delete", files?.length);
     if (!files?.length) {
       return;
     }
+
     await Promise.all(
       files.map(async (file) => {
-        console.log("deleting file", file._id);
         await ctx.storage.delete(file.fileId);
         return await ctx.db.delete(file._id);
       })

@@ -2,21 +2,33 @@
 
 A file management application with organization-based access control, favorites, and soft-delete functionality.
 
+**Production:** https://file-drive-eight.vercel.app/
+
 ## Tech Stack
 
 - **Frontend:** Next.js 14, React 18, Tailwind CSS
 - **Backend:** Convex (real-time database + file storage)
 - **Auth:** Clerk (organizations, roles)
 - **UI:** Radix UI, Lucide icons
+- **Deployment:** Vercel
 
 ## Features
 
 - Multi-tenant file storage (organization-based)
 - File upload with type validation (images, PDFs, CSV, Markdown)
+- File size limits (10MB max)
 - Favorites system
 - Soft delete with restore capability
 - Role-based access (admin/member)
 - Real-time updates via Convex
+
+## Security
+
+- Content Security Policy (CSP) headers
+- X-Frame-Options, X-Content-Type-Options
+- Webhook signature verification (Svix)
+- File type and size validation
+- Optimized middleware matcher (reduces Vercel edge costs)
 
 ## Getting Started
 

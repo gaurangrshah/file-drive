@@ -38,11 +38,30 @@ import { Input } from '@/components/ui/input';
 import { ToastMessage } from '@/components/ui/sonner';
 import { fileTypesMap } from '@/convex/schema';
 
+const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB limit to prevent storage abuse
+const ALLOWED_FILE_TYPES = [
+  "image/png",
+  "image/jpg",
+  "image/jpeg",
+  "image/svg+xml",
+  "application/pdf",
+  "text/csv",
+  "text/markdown",
+] as const;
+
 const formSchema = z.object({
   title: z.string().min(1).max(200),
   file: z
     .custom<FileList>((val) => val instanceof FileList, "Required")
-    .refine((files) => files.length > 0, `Required`),
+    .refine((files) => files.length > 0, "Required")
+    .refine(
+      (files) => files[0]?.size <= MAX_FILE_SIZE,
+      "File too large (max 10MB)"
+    )
+    .refine(
+      (files) => ALLOWED_FILE_TYPES.includes(files[0]?.type as typeof ALLOWED_FILE_TYPES[number]),
+      "Unsupported file type"
+    ),
 });
 
 export function UploadButton() {
@@ -70,6 +89,17 @@ export function UploadButton() {
     const postUrl = await generateUploadUrl();
 
     const fileType = values.file[0].type;
+    const mappedType = fileTypesMap[fileType];
+
+    if (!mappedType) {
+      toast.error(
+        <ToastMessage
+          title="Unsupported File Type"
+          description="Please upload a supported file format"
+        />
+      );
+      return;
+    }
 
     const result = await fetch(postUrl, {
       method: "POST",
@@ -83,7 +113,7 @@ export function UploadButton() {
         name: values.title,
         fileId: storageId,
         orgId,
-        type: fileTypesMap[fileType],
+        type: mappedType,
       });
 
       form.reset();

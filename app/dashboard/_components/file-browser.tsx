@@ -33,16 +33,26 @@ export function FileBrowser({ title, favoritesOnly, deletedOnly }: { title: stri
 
   const typeQuery = type === "all" ? undefined : type
 
-  const favorites = useQuery(api.queries.favorites.getAllFavorites, { orgId: orgId! })
-  const files = useQuery(api.queries.files.getFiles, orgId ? { orgId: orgId, type: typeQuery, query, favoritesOnly, deletedOnly } : "skip");
+  // Only fetch favorites when not viewing trash (deleted files)
+  // Favorites are irrelevant for deleted files and this reduces query load
+  const favorites = useQuery(
+    api.queries.favorites.getAllFavorites,
+    orgId && !deletedOnly ? { orgId } : "skip"
+  );
+  const files = useQuery(
+    api.queries.files.getFiles,
+    orgId ? { orgId, type: typeQuery, query, favoritesOnly, deletedOnly } : "skip"
+  );
 
-  // @TODO: this is a bit of a mess, we should probably just use a join query
-  // to get the favorited status of each file
+  // Join files with favorite status client-side
+  // TODO: Consider server-side join for better performance with large file counts
   const joinedFiles = files?.map((file) => {
-    const isFavorited = (favorites ?? [])?.some(
-      (favorite: RawFavorites) => favorite.fileId === file._id
-    )
-    return { ...file, isFavorited }
+    const isFavorited = deletedOnly
+      ? false // Skip lookup for deleted files
+      : (favorites ?? []).some(
+          (favorite: RawFavorites) => favorite.fileId === file._id
+        );
+    return { ...file, isFavorited };
   }) ?? [];
 
   const isLoading = files === undefined;

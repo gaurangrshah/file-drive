@@ -13,18 +13,23 @@ http.route({
     const payloadString = await request.text();
     const headerPayload = request.headers;
 
-    // @NOTE: These actions run in a specific isolated node runtime from convex
-    // each of the events MUST BE subscribed to from the clerk dashboard
-    // see all webhooks from clerk dash: https://dashboard.clerk.com/apps/app_2d0IcTxg6ynkKPiOt0OBAyWvEeA/instances/ins_2d0IcWQ9jkBcVyRAWEABpyhrYJG/webhooks
+    // Validate required Svix headers exist before processing
+    const svixId = headerPayload.get("svix-id");
+    const svixTimestamp = headerPayload.get("svix-timestamp");
+    const svixSignature = headerPayload.get("svix-signature");
+
+    if (!svixId || !svixTimestamp || !svixSignature) {
+      return new Response("Missing required webhook headers", { status: 400 });
+    }
 
     try {
       const result = await ctx.runAction(internal.clerk.fulfill, {
-        // clerk webhook signatures and payload from clerk get verified with svix
+        // Clerk webhook signatures verified with svix
         payload: payloadString,
         headers: {
-          "svix-id": headerPayload.get("svix-id")!,
-          "svix-timestamp": headerPayload.get("svix-timestamp")!,
-          "svix-signature": headerPayload.get("svix-signature")!,
+          "svix-id": svixId,
+          "svix-timestamp": svixTimestamp,
+          "svix-signature": svixSignature,
         },
       });
 
@@ -38,7 +43,6 @@ http.route({
             }`,
             image: result.data.image_url,
           });
-          console.log(`user.created ${result.data.id}`);
           break;
         case "user.updated":
           await ctx.runMutation(internal.mutations.users.updateUser, {
@@ -55,10 +59,6 @@ http.route({
             orgId: result.data.organization.id,
             role: result.data.role === "org:admin" ? "admin" : "member",
           });
-
-          console.log(
-            `user: ${result.data.public_user_data.user_id} organizationMembership.created ${result.data.organization.id}`
-          );
           break;
         case "organizationMembership.updated":
           await ctx.runMutation(
