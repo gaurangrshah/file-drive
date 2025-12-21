@@ -2,6 +2,7 @@ import './globals.css';
 
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
+import Script from 'next/script';
 
 import { Providers } from '@/app/_components/interface/providers';
 
@@ -31,6 +32,12 @@ export default function RootLayout({
           </div>
         </Providers>
       </body>
+      <Script
+        defer
+        src="https://umami.internal.muhaha.dev/script.js"
+        data-website-id="32c87b64-4b14-407e-9886-ff1e61c47c5c"
+        strategy="afterInteractive"
+      />
     </html>
   );
 }
