@@ -11,7 +11,7 @@ A file management application with organization-based access control, favorites,
 - **Auth:** Clerk (organizations, roles)
 - **UI:** Radix UI, Lucide icons
 - **Deployment:** Vercel
-- **Analytics:** Umami (experiments team)
+- **Analytics:** Umami (trials team)
 
 ## Features
 
