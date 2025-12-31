@@ -34,7 +34,7 @@ export default function RootLayout({
       </body>
       <Script
         defer
-        src="https://umami.internal.muhaha.dev/script.js"
+        src="https://analytics.h1a1ah.com/script.js"
         data-website-id="32c87b64-4b14-407e-9886-ff1e61c47c5c"
         strategy="afterInteractive"
       />
